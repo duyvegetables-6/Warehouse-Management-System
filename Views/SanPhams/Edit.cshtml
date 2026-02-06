@@ -1,0 +1,109 @@
+﻿@model QuanLyKhoHangAkg.Models.SanPham
+@{
+    ViewData["Title"] = "Chỉnh Sửa Sản Phẩm";
+}
+<div class="container py-4">
+    <div class="card border-primary shadow-sm rounded">
+        <div class="card-header bg-primary text-white fw-bold">
+            <i class="fas fa-edit"></i> Chỉnh Sửa Sản Phẩm
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <input type="hidden" asp-for="MaSanPham" />
+                <input type="hidden" asp-for="GiaNhap" />
+                <input type="hidden" asp-for="GiaBan" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TenSanPham" class="form-label fw-bold">Tên Sản Phẩm</label>
+                        <input asp-for="TenSanPham" class="form-control" />
+                        <span asp-validation-for="TenSanPham" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DonVi" class="form-label fw-bold">Đơn Vị</label>
+                        <input asp-for="DonVi" class="form-control" />
+                        <span asp-validation-for="DonVi" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SoLuongTon" class="form-label fw-bold">Số Lượng Tồn</label>
+                        <input asp-for="SoLuongTon" type="number" class="form-control" />
+                        <span asp-validation-for="SoLuongTon" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MaDanhMuc" class="form-label fw-bold">Danh Mục</label>
+                        <select asp-for="MaDanhMuc" class="form-select select2" asp-items="ViewBag.MaDanhMuc"></select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MaNhaCungCap" class="form-label fw-bold">Nhà Cung Cấp</label>
+                        <select asp-for="MaNhaCungCap" class="form-select select2" asp-items="ViewBag.MaNhaCungCap"></select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Hình Ảnh Hiện Tại</label><br />
+                        @if (!string.IsNullOrEmpty(Model?.Hinh))
+                        {
+                            <img src="~/img/@Model.Hinh" class="img-thumbnail mb-2" style="max-height: 150px;" alt="Ảnh sản phẩm" />
+                            <input type="hidden" asp-for="Hinh" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa có hình ảnh</span>
+                        }
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Chọn Hình Mới</label>
+                        <input id="Image" name="Image" type="file" class="file" data-browse-on-zone-click="true" />
+                        <span asp-validation-for="Hinh" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label asp-for="MoTa" class="form-label fw-bold">Mô Tả</label>
+                        <textarea asp-for="MoTa" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="MoTa" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Lưu Thay Đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Script -->
+<script>
+    $(document).ready(function () {
+        $('.select2').select2({
+            placeholder: "Chọn mục",
+            allowClear: true,
+            width: '100%'
+        });
+
+        $("#Image").fileinput({
+            theme: "fas",
+            showUpload: false,
+            dropZoneEnabled: true,
+            maxFileCount: 1,
+            allowedFileExtensions: ["jpg", "jpeg", "png", "gif"],
+            browseLabel: "Chọn ảnh",
+            showCancel: true,
+            fileActionSettings: {
+                showRemove: true,
+                showUpload: false,
+            }
+        });
+    });
+</script>

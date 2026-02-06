@@ -1,0 +1,85 @@
+﻿@model IEnumerable<QuanLyKhoHangAkg.Models.NhaCungCap>
+
+@{
+    ViewData["Title"] = "Danh Sách Nhà Cung Cấp";
+    var role = User.Claims.FirstOrDefault(c => c.Type == "ChucVu")?.Value;
+}
+
+<div class="card shadow">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h4 class="m-0 fw-bold text-primary">
+            <i class="fas fa-industry me-2"></i> Danh Sách Nhà Cung Cấp
+        </h4>
+        @if (role == "Admin")
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Thêm Nhà Cung Cấp
+            </a>
+        }
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center" id="dataTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nhà cung cấp</th>
+                        <th>Địa chỉ</th>
+                        <th>Số điện thoại</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Email)</th>
+                        @if (role == "Admin")
+                        {
+                            <th>Xử Lý</th>
+                        }
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.MaNhaCungCap">
+                            <td>@item.TenNhaCungCap</td>
+                            <td>@item.DiaChi</td>
+                            <td>@item.SoDienThoai</td>
+                            <td>@item.Email</td>
+                            @if (role == "Admin")
+                            {
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.MaNhaCungCap" class="btn btn-sm btn-warning" style="margin-right:12px">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button onclick="deleteSupplier(@item.MaNhaCungCap)" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </td>}
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function deleteSupplier(id) {
+        if (confirm("Bạn có chắc chắn muốn xoá nhà cung cấp này?")) {
+            $.ajax({
+                url: '/NhaCungCaps/Delete/' + id,
+                type: 'POST',
+                success: function (result) {
+                    if (result.success) {
+                        alert("Xoá thành công!");
+                        $("#row-" + id).fadeOut(500, function () { $(this).remove(); });
+                    } else {
+                        alert("Xoá thất bại!");
+                    }
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra, vui lòng thử lại!");
+                }
+            });
+        }
+    }
+</script>

@@ -1,0 +1,82 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.LocBaoCaoXuatKhoVM
+
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Báo Cáo Xuất Kho</h1>
+
+    <!-- Form lọc theo ngày -->
+    <form method="get" class="mb-4">
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label for="TuNgay">Từ Ngày</label>
+                <input type="date" id="TuNgay" name="tuNgay" class="form-control" value="@Model.TuNgay?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="form-group col-md-3">
+                <label for="DenNgay">Đến Ngày</label>
+                <input type="date" id="DenNgay" name="denNgay" class="form-control" value="@Model.DenNgay?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="form-group col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary mr-2">Lọc</button>
+
+                <a href="@Url.Action("XuatExcelBaoCaoXuatKho", new { tuNgay = Model.TuNgay?.ToString("yyyy-MM-dd"), denNgay = Model.DenNgay?.ToString("yyyy-MM-dd") })"
+                   class="btn btn-success mr-2">
+                    <i class="fas fa-file-excel"></i> Xuất Excel
+                </a>
+
+                <a href="@Url.Action("XuatBaoCaoTongPdf", new { tuNgay = Model.TuNgay?.ToString("yyyy-MM-dd"), denNgay = Model.DenNgay?.ToString("yyyy-MM-dd") })"
+                   class="btn btn-danger">
+                    <i class="fas fa-file-pdf"></i> Xuất PDF
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Bảng báo cáo xuất kho -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Danh Sách Báo Cáo Xuất Kho</h6>
+        </div>
+        <div class="card-body">
+            @if (Model.KetQua != null && Model.KetQua.Any())
+            {
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Mã Xuất Kho</th>
+                            <th>Ngày Xuất</th>
+                            <th>Tên Khách Hàng</th>
+                            <th>Tên Nhân Viên</th>
+                            <th>Chi Tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.KetQua)
+                        {
+                            <tr>
+                                <td>@item.MaXuatKho</td>
+                                <td>@item.NgayXuat.ToString("dd/MM/yyyy")</td>
+                                <td>@item.TenKhachHang</td>
+                                <td>@item.TenNhanVien</td>
+                                <td>
+                                    <ul>
+                                        @foreach (var ct in item.ChiTietXuatKho)
+                                        {
+                                            <li>
+                                                @ct.TenSanPham | sl: @ct.SoLuong | @ct.GiaBan.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) | @ct.GhiChu
+                                            </li>
+                                        }
+                                    </ul>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info" role="alert">
+                    Không có dữ liệu báo cáo xuất kho trong khoảng thời gian đã chọn.
+                </div>
+            }
+        </div>
+    </div>
+</div>

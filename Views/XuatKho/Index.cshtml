@@ -1,0 +1,104 @@
+﻿@model IEnumerable<QuanLyKhoHangAkg.ViewModels.XuatKhoVM>
+
+@{
+    ViewData["Title"] = "Danh Sách Xuất Kho";
+    var role = User.Claims.FirstOrDefault(c => c.Type == "ChucVu")?.Value;
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-arrow-circle-up mr-2"></i>Danh Sách Xuất Kho
+        </h6>
+        <div>
+            @if (role == "Admin")
+            {
+                <a asp-action="BaoCaoXuatKho" class="btn btn-sm btn-info" title="Xem Báo Cáo">
+                    <i class="fas fa-file-pdf mr-1"></i> Báo Cáo
+                </a>
+            }
+            <a asp-controller="ThongKeXuatKho" asp-action="ThongKeXuatKho" class="btn btn-sm btn-warning ml-2" title="Thống kê xuất kho">
+                <i class="fas fa-chart-bar mr-1"></i> Thống Kê
+            </a>
+            <a asp-action="Create" class="btn btn-sm btn-primary ml-2" title="Tạo phiếu xuất kho">
+                <i class="fas fa-plus mr-1"></i> Xuất Kho
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="thead-dark text-center">
+                    <tr>
+                        <th>Mã Phiếu</th>
+                        <th>Ngày Xuất</th>
+                        <th>Khách Hàng</th>
+                        <th>Nhân Viên</th>
+                        <th class="text-center">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.MaXuatKho">
+                            <td class="text-center">@item.MaXuatKho</td>
+                            <td class="text-center">@item.NgayXuat.ToString("dd/MM/yyyy")</td>
+                            <td>@item.TenKhachHang</td>
+                            <td>@item.TenNhanVien</td>
+                            <td class="text-center">
+                                <a asp-action="Create_CTXK" asp-route-maXuatKho="@item.MaXuatKho" class="btn btn-sm btn-success ml-2" title="Thêm chi tiết xuất">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                                <a asp-action="ChiTietPhieuXuat" asp-route-maXuatKho="@item.MaXuatKho" class="btn btn-sm btn-info ml-2" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                @if (role == "Admin")
+                                {
+                                    <button onclick="deletePhieuXuat(@item.MaXuatKho)" class="btn btn-sm btn-danger ml-2" title="Xoá phiếu">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    function deletePhieuXuat(maXuatKho) {
+        Swal.fire({
+            title: 'Xác nhận xoá?',
+            text: "Bạn có chắc chắn muốn xoá phiếu xuất và toàn bộ chi tiết?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Xoá',
+            cancelButtonText: 'Huỷ'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/XuatKho/DeleteConfirmed',
+                    type: 'POST',
+                    data: { id: maXuatKho },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire('Đã xoá!', res.message, 'success');
+                            $("#row-" + maXuatKho).fadeOut(300, function () {
+                                $(this).remove();
+                            });
+                        } else {
+                            Swal.fire('Lỗi!', res.message, 'error');
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Lỗi!', 'Đã xảy ra lỗi khi gửi yêu cầu.', 'error');
+                    }
+                });
+            }
+        });
+    }
+</script>

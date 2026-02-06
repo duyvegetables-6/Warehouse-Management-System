@@ -1,0 +1,317 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.ThongKeNhapKhoVM
+
+@{
+    ViewData["Title"] = "Thống Kê Nhập Kho";
+    int selectedThang = (int)(ViewBag.Thang ?? DateTime.Now.Month);
+    int selectedNam = (int)(ViewBag.Nam ?? DateTime.Now.Year);
+}
+
+<div class="container-fluid">
+
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="fas fa-warehouse"></i> Thống Kê Nhập Kho
+    </h1>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-filter"></i> Lọc Dữ Liệu
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="ThongKeNhapKho" asp-controller="ThongKeNhapKho">
+                <div class="form-row align-items-center">
+                    <div class="col-auto mb-3">
+                        <label for="thang" class="sr-only">Tháng</label>
+                        <select id="thang" name="thang" class="form-control" style="min-width: 120px;">
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                if (i == selectedThang)
+                                {
+                                    <option value="@i" selected>@i</option>
+                                }
+                                else
+                                {
+                                    <option value="@i">@i</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto mb-3">
+                        <label for="nam" class="sr-only">Năm</label>
+                        <select id="nam" name="nam" class="form-control" style="min-width: 120px;">
+                            @for (int i = DateTime.Now.Year - 5; i <= DateTime.Now.Year + 5; i++)
+                            {
+                                if (i == selectedNam)
+                                {
+                                    <option value="@i" selected>@i</option>
+                                }
+                                else
+                                {
+                                    <option value="@i">@i</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto mb-3 ml-auto">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Xem Thống Kê
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thống kê và biểu đồ -->
+
+    <div class="row">
+
+
+
+        <!-- Tổng phiếu nhập -->
+
+        <div class="col-xl-3 col-md-6 mb-4">
+
+            <div class="card border-left-primary shadow h-100 py-2">
+
+                <div class="card-body">
+
+                    <div class="row no-gutters align-items-center">
+
+                        <div class="col mr-2">
+
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+
+                                Tổng phiếu nhập
+
+                            </div>
+
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TongPhieuNhap phiếu</div>
+
+                        </div>
+
+                        <div class="col-auto">
+
+                            <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Tổng số lượng sản phẩm -->
+
+        <div class="col-xl-3 col-md-6 mb-4">
+
+            <div class="card border-left-success shadow h-100 py-2">
+
+                <div class="card-body">
+
+                    <div class="row no-gutters align-items-center">
+
+                        <div class="col mr-2">
+
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+
+                                Tổng số lượng sản phẩm
+
+                            </div>
+
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TongSoLuongSanPham sản phẩm</div>
+
+                        </div>
+
+                        <div class="col-auto">
+
+                            <i class="fas fa-boxes fa-2x text-gray-300"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Tổng tiền nhập -->
+
+        <div class="col-xl-3 col-md-6 mb-4">
+
+            <div class="card border-left-warning shadow h-100 py-2">
+
+                <div class="card-body">
+
+                    <div class="row no-gutters align-items-center">
+
+                        <div class="col mr-2">
+
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+
+                                Tổng tiền nhập
+
+                            </div>
+
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0} VND", Model.TongTienNhap)</div>
+
+                        </div>
+
+                        <div class="col-auto">
+
+                            <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Nhân viên nhập nhiều nhất -->
+
+        <div class="col-xl-3 col-md-6 mb-4">
+
+            <div class="card border-left-info shadow h-100 py-2">
+
+                <div class="card-body">
+
+                    <div class="row no-gutters align-items-center">
+
+                        <div class="col mr-2">
+
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+
+                                Nhân viên nhập nhiều nhất
+
+                            </div>
+
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.NhanVienNhapNhieuNhat</div>
+
+                        </div>
+
+                        <div class="col-auto">
+
+                            <i class="fas fa-user-tie fa-2x text-gray-300"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+    </div>
+
+
+
+    <div class="row">
+
+        <div class="col-xl-8 col-lg-8 mb-4">
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-bar mr-2"></i>Biểu Đồ Nhập Kho Theo Tháng</h6>
+
+                </div>
+
+                <div class="card-body">
+
+                    <canvas id="nhapKhoChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="col-xl-4 col-lg-4 mb-4">
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-pie-chart mr-2"></i>Tỷ Lệ Nhập Kho Theo Nhà Cung Cấp</h6>
+
+                </div>
+
+                <div class="card-body">
+
+                    <canvas id="nhapKhoPieChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+	var ctx = document.getElementById("nhapKhoChart").getContext('2d');
+	var nhapKhoChart = new Chart(ctx, {
+		type: 'bar',
+		data: {
+			labels: @Html.Raw(Json.Serialize(ViewBag.ThangLabels)), // ví dụ: ["Tháng 1", "Tháng 2", "Tháng 3"]
+			datasets: [{
+				label: 'Số lượng nhập',
+				data: @Html.Raw(Json.Serialize(ViewBag.SoLuongNhapTheoThang)), // ví dụ: [120, 200, 150]
+				backgroundColor: 'rgba(78, 115, 223, 0.7)',
+				borderColor: 'rgba(78, 115, 223, 1)',
+				borderWidth: 1
+			}]
+		},
+		options: {
+			scales: {
+				yAxes: [{
+					ticks: {
+						beginAtZero: true
+					}
+				}]
+			}
+		}
+	});
+</script>
+
+<script>
+	var ctx = document.getElementById("nhapKhoPieChart").getContext('2d');
+	var nhapKhoPieChart = new Chart(ctx, {
+		type: 'pie',
+		data: {
+			labels: @Html.Raw(Json.Serialize(ViewBag.NhaCungCapLabels)), // Ví dụ: ["NCC 1", "NCC 2", "NCC 3"]
+			datasets: [{
+				data: @Html.Raw(Json.Serialize(ViewBag.SoluongNhapTheoNhaCungCap)), // Ví dụ: [250, 300, 150]
+				backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc'],
+				hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf']
+			}]
+		}
+	});
+</script>

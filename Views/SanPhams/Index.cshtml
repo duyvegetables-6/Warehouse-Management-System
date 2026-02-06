@@ -1,0 +1,111 @@
+﻿@model IEnumerable<QuanLyKhoHangAkg.Models.SanPham>
+
+@{
+	ViewData["Title"] = "Danh Sách Sản Phẩm";
+	var role = User.Claims.FirstOrDefault(c => c.Type == "ChucVu")?.Value;
+}
+
+<div class="card shadow mb-4">
+	<div class="card-header py-3 d-flex justify-content-between align-items-center">
+		<h4 class="m-0 font-weight-bold text-primary">
+			<i class="fas fa-box me-2"></i> Danh Sách Sản Phẩm Trong Kho
+		</h4>
+		@if (role =="Admin") {
+			<div class="d-flex gap-2">
+				<a asp-controller="ThongKeSanPham" asp-action="ThongKeSanPham" class="btn btn-outline-info btn-sm" style="margin-right:12px">
+				<i class="fas fa-chart-bar"></i> Xem Thống Kê
+			</a>
+			<a asp-action="Create" class="btn btn-primary btn-sm">
+				<i class="fas fa-plus"></i> Thêm Sản Phẩm
+			</a>
+		</div>}
+	</div>
+
+
+	<div class="card-body">
+		<div class="table-responsive">
+			<table class="table table-bordered table-striped table-hover" id="dataTable">
+				<thead class="thead-dark text-center">
+					<tr>
+						<th>Tên Sản Phẩm</th>
+						<th>Mô Tả</th>
+						<th>Giá Nhập</th>
+						<th>Giá Bán</th>
+						<th>SL Tồn</th>
+						<th>Hình Ảnh</th>
+						<th>Danh Mục</th>
+						<th>Nhà Cung Cấp</th>
+						@if (role == "Admin")
+						{
+							<th>Xử Lý</th>
+						}
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var item in Model)
+					{
+						<tr id="row-@item.MaSanPham">
+							<td>@Html.DisplayFor(modelItem => item.TenSanPham)</td>
+
+							<td data-toggle="tooltip" title="@item.MoTa">
+								@(item.MoTa?.Length > 100 ? item.MoTa.Substring(0, 100) + "..." : item.MoTa)
+							</td>
+
+							<td>@(item.GiaNhap?.ToString("N0") ?? "0") VNĐ</td>
+
+							<td>@(item.GiaBan?.ToString("N0") ?? "0") VNĐ</td>
+
+							<td class="text-center">@item.SoLuongTon</td>
+
+							<td class="text-center">
+								<img src="~/img/@item.Hinh" class="img-fluid img-thumbnail" alt="Hình ảnh sản phẩm" width="80" height="100" />
+							</td>
+
+							<td>@item.MaDanhMucNavigation?.TenDanhMuc</td>
+
+							<td>@item.MaNhaCungCapNavigation?.TenNhaCungCap</td>
+
+							@if (role == "Admin")
+							{
+								<td class="text-center">
+									<div class="d-flex justify-content-center gap-2">
+										<a asp-action="Edit" asp-route-id="@item.MaSanPham" class="btn btn-sm btn-warning" style="margin-right:12px">
+											<i class="fas fa-edit"></i>
+										</a>
+										<button onclick="deleteProduct(@item.MaSanPham)" class="btn btn-sm btn-danger">
+											<i class="fas fa-trash"></i>
+										</button>
+									</div>
+								</td>
+							}
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+
+	<script>
+		function deleteProduct(id) {
+			if (confirm("Bạn có chắc chắn muốn xoá sản phẩm này?")) {
+				$.ajax({
+					url: '/SanPhams/Delete/' + id,
+					type: 'POST',
+					success: function (result) {
+						if (result.success) {
+							alert("Xóa thành công!");
+							$("#row-" + id).remove();
+						} else {
+							alert("Xóa thất bại!");
+						}
+					},
+					error: function () {
+						alert("Có lỗi xảy ra, vui lòng thử lại!");
+					}
+				});
+			}
+		}
+	</script>
+

@@ -1,0 +1,191 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.ThongKeSanPhamViewModel
+
+@{
+	ViewBag.Title = "Thống kê sản phẩm";
+}
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4 px-4">
+	<h1 class="h3 mb-0 text-gray-800">Thống kê sản phẩm</h1>
+</div>
+
+<!-- Content Row -->
+<div class="row px-4">
+
+	<!-- Tổng sản phẩm -->
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-primary shadow h-100 py-2">
+			<div class="card-body">
+				<div class="row no-gutters align-items-center">
+					<div class="col mr-2">
+						<div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng sản phẩm tồn kho</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TongSanPham (sản phẩm)</div>
+					</div>
+					<div class="col-auto">
+						<i class="fas fa-box fa-2x text-gray-300"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Tổng số lượng tồn -->
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-success shadow h-100 py-2">
+			<div class="card-body">
+				<div class="row no-gutters align-items-center">
+					<div class="col mr-2">
+						<div class="text-xs font-weight-bold text-success text-uppercase mb-1">Tổng tồn kho</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TongSoLuongTon (sản phẩm)</div>
+					</div>
+					<div class="col-auto">
+						<i class="fas fa-warehouse fa-2x text-gray-300"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Giá trị tồn kho -->
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-warning shadow h-100 py-2">
+			<div class="card-body">
+				<div class="row no-gutters align-items-center">
+					<div class="col mr-2">
+						<div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Giá trị tồn kho</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">
+							@String.Format("{0:N0} VNĐ", Model.TongGiaTriTonKho)
+						</div>
+					</div>
+					<div class="col-auto">
+						<i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Sản phẩm sắp hết -->
+	<div class="col-xl-3 col-md-6 mb-4">
+		<div class="card border-left-danger shadow h-100 py-2">
+			<div class="card-body">
+				<div class="row no-gutters align-items-center">
+					<div class="col mr-2">
+						<div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Sản phẩm sắp hết</div>
+						<div class="h5 mb-0 font-weight-bold text-gray-800">@Model.SanPhamSapHet (sản phẩm)</div>
+					</div>
+					<div class="col-auto">
+						<i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+<div class="row px-4">
+
+	<!-- Biểu đồ theo danh mục -->
+	<div class="col-xl-6 col-lg-6 mb-4">
+		<div class="card shadow mb-4">
+			<!-- Card Header -->
+			<div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-primary">Số lượng tồn theo danh mục</h6>
+			</div>
+			<!-- Card Body -->
+			<div class="card-body">
+				<div class="chart-bar">
+					<canvas id="danhMucChart" width="400" height="300"></canvas>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Biểu đồ theo nhà cung cấp -->
+	<div class="col-xl-6 col-lg-6 mb-4">
+		<div class="card shadow mb-4">
+			<!-- Card Header -->
+			<div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+				<h6 class="m-0 font-weight-bold text-success">Giá trị tồn kho theo nhà cung cấp</h6>
+			</div>
+			<!-- Card Body -->
+			<div class="card-body">
+				<div class="chart-pie pt-4 pb-2">
+					<canvas id="nccChart" width="400" height="300"></canvas>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+
+
+
+
+
+<script>
+	// Thống kê theo danh mục
+	fetch('/ThongKeSanPham/ThongKeSoLuongTonTheoDanhMuc')
+		.then(response => response.json())
+		.then(data => {
+			const labels = data.map(item => item.DanhMuc);
+			const values = data.map(item => item.TongSoLuongTon);
+
+			const ctx = document.getElementById('danhMucChart').getContext('2d');
+			new Chart(ctx, {
+				type: 'bar',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'Số lượng tồn',
+						data: values,
+						backgroundColor: 'rgba(54, 162, 235, 0.6)',
+						borderColor: 'rgba(54, 162, 235, 1)',
+						borderWidth: 1
+					}]
+				},
+					options: {
+		responsive: true,
+		maintainAspectRatio: false,
+		plugins: {
+			legend: { display: false },
+			title: { display: true, text: 'Số lượng tồn theo Danh Mục' }
+		}
+	}
+
+			});
+		});
+
+	// Thống kê theo nhà cung cấp
+	fetch('/ThongKeSanPham/ThongKeGiaTriTonTheoNhaCungCap')
+		.then(response => response.json())
+		.then(data => {
+			const labels = data.map(item => item.NhaCungCap);
+			const values = data.map(item => item.TongGiaTriTon);
+
+			const ctx = document.getElementById('nccChart').getContext('2d');
+			new Chart(ctx, {
+				type: 'doughnut',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'Tỉ lệ tồn',
+						data: values,
+						backgroundColor: [
+							'#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'
+						]
+					}]
+				},
+					options: {
+	  responsive: true,
+	  maintainAspectRatio: false,
+	  plugins: {
+		legend: { position: 'bottom' },
+		title: { display: true, text: 'Giá trị tồn kho theo Nhà Cung Cấp' }
+	  }
+	}
+
+			});
+		});
+</script>

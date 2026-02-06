@@ -1,0 +1,124 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.ThongKeNhanVienVM
+@{
+    ViewData["Title"] = "Thống kê nhân viên";
+}
+
+<style>
+    canvas {
+        max-height: 300px;
+        padding: 10px;
+    }
+</style>
+
+<div class="container-fluid">
+    <h2 class="mb-4">📊 Thống kê nhân viên</h2>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body text-center">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng nhân viên</div>
+                    <div class="h5 mb-0 font-weight-bold">@Model.TongNhanVien nhân viên</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body text-center">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Đang hoạt động</div>
+                    <div class="h5 mb-0 font-weight-bold">@Model.NhanVienHoatDong nhân viên</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body text-center">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Thêm trong tháng</div>
+                    <div class="h5 mb-0 font-weight-bold">@Model.NhanVienThemTrongThang nhân viên</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow mb-4 h-100">
+                <div class="card-header font-weight-bold text-primary">Phân bố nhân viên theo chức vụ</div>
+                <div class="card-body d-flex justify-content-center">
+                    <canvas id="chucVuChart" style="width:100%; max-height:300px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow mb-4 h-100">
+                <div class="card-header font-weight-bold text-primary">Nhân viên theo tháng tuyển dụng</div>
+                <div class="card-body">
+                    <canvas id="tuyenDungChart" style="width:100%; max-height:300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <script>
+        var chucVuDataRaw = @Html.Raw(Model.NhanVienTheoChucVu);
+        var thangDataRaw = @Html.Raw(Model.NhanVienTheoThang);
+
+        var chucVuLabels = chucVuDataRaw.map(item => item.ChucVu);
+        var chucVuData = chucVuDataRaw.map(item => item.SoLuong);
+
+        const chucVuChart = new Chart(document.getElementById("chucVuChart"), {
+            type: 'doughnut',
+            data: {
+                labels: chucVuLabels,
+                datasets: [{
+                    label: 'Số lượng',
+                    data: chucVuData,
+                    backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#6f42c1', '#20c997']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        var thangLabels = Array.from({ length: 12 }, (_, i) => `Tháng ${i + 1}`);
+        var thangData = new Array(12).fill(0);
+
+        thangDataRaw.forEach(item => {
+            thangData[item.Thang - 1] = item.SoLuong;
+        });
+
+        const tuyenDungChart = new Chart(document.getElementById("tuyenDungChart"), {
+            type: 'bar',
+            data: {
+                labels: thangLabels,
+                datasets: [{
+                    label: 'Số lượng nhân viên',
+                    data: thangData,
+                    backgroundColor: '#36a2eb'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+

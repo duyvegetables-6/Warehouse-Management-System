@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+}
+
+<div class="container-fluid">
+
+    <!-- 404 Error Text -->
+    <div class="text-center">
+        <div class="error mx-auto" data-text="403">403</div>
+        <p class="lead text-gray-800 mb-5">Bạn không có quyền truy cập trang này</p>
+        <p class="text-gray-500 mb-0">Có vẻ như bạn đã đi lạc hướng...</p>
+        <a href="@Url.Action("Index", "Home")">&larr; Quay lại Trang Chủ</a>
+    </div>
+
+
+</div>
+<!-- /.container-fluid -->

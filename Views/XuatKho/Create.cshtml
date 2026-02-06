@@ -1,0 +1,55 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.XuatKhoVM
+
+@{
+    ViewData["Title"] = "Tạo Phiếu Xuất Kho";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-dolly"></i> Tạo Phiếu Xuất Kho
+        </h5>
+    </div>
+    <div class="card-body">
+        <form asp-controller="XuatKho" asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row">
+                <!-- Khách Hàng -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MaKhachHang" class="form-label fw-bold">Khách Hàng</label>
+                    <select asp-for="MaKhachHang" class="form-control" asp-items="ViewBag.KhachHangList">
+                        <option value="">-- Chọn khách hàng --</option>
+                    </select>
+                    <span asp-validation-for="MaKhachHang" class="text-danger"></span>
+                </div>
+
+                <!-- Ngày Xuất -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NgayXuat" class="form-label fw-bold">Ngày Xuất</label>
+                    <input asp-for="NgayXuat" class="form-control" type="datetime-local"
+                           value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" readonly />
+                    <span asp-validation-for="NgayXuat" class="text-danger"></span>
+                </div>
+
+                <!-- Nhân viên -->
+                <div class="col-md-12 mb-3">
+                    <label class="form-label fw-bold">Nhân Viên Tạo</label>
+                    <input class="form-control" type="text" value="@ViewBag.TenNhanVien" readonly />
+                    <input asp-for="MaNhanVien" type="hidden" value="@ViewBag.MaNhanVien" />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Lưu Phiếu
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>

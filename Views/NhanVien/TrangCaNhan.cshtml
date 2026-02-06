@@ -1,0 +1,58 @@
+﻿@model QuanLyKhoHangAkg.Models.NhanVien
+
+@{
+    ViewData["Title"] = "Trang cá nhân";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-4">
+        <h2 class="font-weight-bold text-primary">Trang Cá Nhân</h2>
+        
+    </div>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-5">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center mb-4 mb-md-0">
+                    <img src="@Model.Hinh" class="rounded-circle shadow-sm border border-3 border-primary" width="160" height="160" alt="Avatar">
+                    <h4 class="mt-3 font-weight-bold">@Model.TenNhanVien</h4>
+                    <span class="badge bg-info text-white px-3 py-2 mt-2">@Model.ChucVu</span>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label class="fw-bold text-secondary">Tài Khoản</label>
+                            <div class="text-dark">@Model.Tentaikhoan</div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="fw-bold text-secondary">Email</label>
+                            <div class="text-dark">@Model.Email</div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="fw-bold text-secondary">Số điện thoại</label>
+                            <div class="text-dark">@Model.SoDienThoai</div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="fw-bold text-secondary">Địa chỉ</label>
+                            <div class="text-dark">@Model.DiaChi</div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="fw-bold text-secondary">Ngày tham gia</label>
+                            <div class="text-dark">@Model.NgayTao</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-3">
+                        <a asp-action="Edit" asp-route-id="@Model.MaNhanVien" class="btn btn-primary shadow-sm" >
+                            <i class="fas fa-edit me-1" ></i> Chỉnh sửa
+                        </a>
+                        <a asp-action="DoiMatKhau" asp-controller="NhanVien" class="btn btn-warning text-white shadow-sm"  >
+                            <i class="fas fa-key me-1" style="margin-right:6px"></i> Đổi mật khẩu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

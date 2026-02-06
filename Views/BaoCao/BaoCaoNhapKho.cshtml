@@ -1,0 +1,76 @@
+﻿@model List<QuanLyKhoHangAkg.ViewModels.BaoCaoNhapKhoVM>
+
+@{
+    ViewData["Title"] = "Báo cáo nhập kho";
+    var tuNgay = Context.Request.Query["tuNgay"];
+    var denNgay = Context.Request.Query["denNgay"];
+}
+
+<div class="container">
+    <h2 class="text-center my-4">📦 BÁO CÁO NHẬP KHO</h2>
+
+    <form method="get" asp-action="BaoCaoNhapKho" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-3">
+            <label for="tuNgay" class="form-label">Từ ngày:</label>
+            <input type="date" name="tuNgay" class="form-control" value="@tuNgay" />
+        </div>
+        <div class="col-md-3">
+            <label for="denNgay" class="form-label">Đến ngày:</label>
+            <input type="date" name="denNgay" class="form-control" value="@denNgay" />
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary">🔍 Lọc</button>
+        </div>
+        <div class="col-md-auto">
+            <a asp-action="ExportToExcel" asp-route-tuNgay="@tuNgay" asp-route-denNgay="@denNgay" class="btn btn-success">
+                📥 Xuất Excel
+            </a>
+        </div>
+        <div class="col-md-auto">
+            <a asp-action="ExportToPDF" asp-route-tuNgay="@tuNgay" asp-route-denNgay="@denNgay" class="btn btn-danger">
+                🧾 Xuất PDF
+            </a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover table-striped align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ngày nhập</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá (VND)</th>
+                    <th>Tổng tiền (VND)</th>
+                    <th>Nhà cung cấp</th>
+                    <th>Nhân viên</th>
+                    <th>Ghi chú</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.NgayNhap.ToString("dd/MM/yyyy")</td>
+                            <td>@item.TenSanPham</td>
+                            <td class="text-end">@item.SoLuong</td>
+                            <td class="text-end">@item.GiaNhap.ToString("N0")</td>
+                            <td class="text-end">@((item.SoLuong * item.GiaNhap).ToString("N0"))</td>
+                            <td>@item.TenNhaCungCap</td>
+                            <td>@item.TenNhanVien</td>
+                            <td>@item.GhiChu</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8">Không có dữ liệu trong khoảng thời gian này.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

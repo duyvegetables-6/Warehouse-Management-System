@@ -1,0 +1,163 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.NhapKhoVM
+
+@{
+    ViewData["Title"] = "Chi Tiết Phiếu Nhập Kho #" + Model.MaNhapKho;
+}
+
+<div class="container-fluid">
+
+    <!-- Thông Tin Phiếu Nhập -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-file-import mr-1"></i> Thông Tin Phiếu Nhập
+            </h6>
+            <div>
+                <a href="/ThongKeNhapKho/ThongKeNhapKho" class="btn btn-sm btn-warning mr-2">
+                    <i class="fas fa-chart-bar"></i> Thống Kê Nhập Kho
+                </a>
+                <a href="/NhapKho/InPhieuNhap/@Model.MaNhapKho" target="_blank" class="btn btn-sm btn-info">
+                    <i class="fas fa-print"></i> In Phiếu Nhập
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <tbody>
+                        <tr>
+                            <th style="width: 200px;">Mã Phiếu</th>
+                            <td>@Model.MaNhapKho</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày Nhập</th>
+                            <td>@Model.NgayNhap.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                        <tr>
+                            <th>Nhà Cung Cấp</th>
+                            <td>@Model.TenNhaCungCap</td>
+                        </tr>
+                        <tr>
+                            <th>Nhân Viên</th>
+                            <td>@Model.TenNhanVien</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh Sách Sản Phẩm Nhập -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-boxes mr-1"></i> Danh Sách Sản Phẩm Nhập
+            </h6>
+            <a asp-action="Create_CTNK" asp-route-maNhapKho="@Model.MaNhapKho" class="btn btn-sm btn-success">
+                <i class="fas fa-plus"></i> Thêm sản phẩm
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Tên Sản Phẩm</th>
+                            <th class="text-center">Số Lượng</th>
+                            <th class="text-right">Giá Nhập (VND)</th>
+                            <th>Ghi Chú</th>
+                            <th class="text-center">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ChiTietNhapKho)
+                        {
+                            <tr id="ct-row-@item.MaNhapKho-@item.MaSanPham">
+                                <td>@item.TenSanPham</td>
+                                <td class="text-center">@item.SoLuong</td>
+                                <td class="text-right">@string.Format("{0:N0}", item.GiaNhap)</td>
+                                <td>@item.GhiChu</td>
+                                <td class="text-center">
+                                    <a asp-action="Edit_CTNK"
+                                       asp-route-maNhapKho="@item.MaNhapKho"
+                                       asp-route-maSanPham="@item.MaSanPham"
+                                       class="btn btn-sm btn-primary mr-1">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteChiTiet(@item.MaNhapKho, @item.MaSanPham)">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" class="text-right">Tổng tiền:</th>
+                            <th class="text-right text-danger">@string.Format("{0:N0} VND", Model.TongTienNhap)</th>
+                            <th colspan="2"></th>
+                        </tr>
+                    </tfoot>
+
+                </table>
+            </div>
+            <a asp-action="Index" class="btn btn-secondary mt-3">
+                <i class="fas fa-arrow-left"></i> Quay Lại Danh Sách
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function deleteChiTiet(maNhapKho, maSanPham) {
+        Swal.fire({
+            title: 'Xác nhận xoá?',
+            text: "Bạn có chắc chắn muốn xoá sản phẩm này khỏi phiếu nhập?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Xoá',
+            cancelButtonText: 'Huỷ'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/NhapKho/Delete_CTNK',
+                    type: 'POST',
+                    data: {
+                        maNhapKho: maNhapKho,
+                        maSanPham: maSanPham
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Đã xoá!',
+                                text: res.message
+                            });
+
+                            // Xoá dòng khỏi bảng
+                            $("#ct-row-" + maNhapKho + "-" + maSanPham).fadeOut(300, function () {
+                                $(this).remove();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: res.message || "Xoá không thành công."
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: "Đã xảy ra lỗi khi gửi yêu cầu."
+                        });
+                    }
+                });
+            }
+        });
+    }
+</script>

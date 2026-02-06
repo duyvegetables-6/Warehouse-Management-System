@@ -1,0 +1,55 @@
+﻿@model List<QuanLyKhoHangAkg.ViewModels.BaoCaoTonKhoVM>
+@{
+    ViewData["Title"] = "Báo cáo tồn kho";
+}
+
+<div class="container">
+    <h2 class="text-center my-4">
+        <i class="fas fa-box-open me-2"></i> BÁO CÁO TỒN KHO
+    </h2>
+
+
+    <form method="get" asp-action="BaoCaoTonKho" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-auto">
+            <a asp-action="ExportTonKhoToExcel" class="btn btn-success">
+                <i class="fas fa-file-excel me-1"></i> Xuất Excel
+            </a>
+
+        </div>
+        <div class="col-md-auto">
+            <a asp-action="ExportTonKhoToPDF" class="btn btn-danger">
+                <i class="fas fa-file-pdf me-1"></i> Xuất PDF
+            </a>
+
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover table-striped align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Mã SP</th>
+                    <th>Tên SP</th>
+                    <th>Danh mục</th>
+                    <th>Đơn vị</th>
+                    <th>Số lượng tồn</th>
+                    <th>Cảnh báo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var warning = item.SoLuongTon <= 5 ? "⚠️ Sắp hết hàng" : "";
+                    <tr class="@(item.SoLuongTon == 0 ? "table-danger" : "")">
+                        <td>@item.MaSanPham</td>
+                        <td>@item.TenSanPham</td>
+                        <td>@item.TenDanhMuc</td>
+                        <td>@item.DonVi</td>
+                        <td class="text-end">@item.SoLuongTon</td>
+                        <td>@warning</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

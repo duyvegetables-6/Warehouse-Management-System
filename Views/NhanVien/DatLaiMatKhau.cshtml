@@ -1,0 +1,76 @@
+﻿@model QuanLyKhoHangAkg.Models.ResetPasswordViewModel
+
+@{
+    ViewData["Title"] = "Đặt lại mật khẩu";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" />
+</head>
+
+<body class="bg-gradient-primary">
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-12 col-md-9">
+                <div class="card o-hidden border-0 shadow-lg my-5">
+                    <div class="card-body p-0">
+                        <div class="row">
+
+                            <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center">
+                                <img src="~/img/logo.png" alt="Logo" style="max-width: 80%; height: auto;">
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="p-5">
+                                    <div class="text-center">
+                                        <h1 class="h4 text-gray-900 mb-4">Đặt lại mật khẩu</h1>
+                                    </div>
+
+                                    <form class="user" asp-action="DatLaiMatKhau" method="post">
+                                        <input type="hidden" asp-for="Email" />
+                                        <input type="hidden" asp-for="Token" />
+
+                                        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                                        <div class="form-group">
+                                            <input asp-for="NewPassword" class="form-control form-control-user" placeholder="Mật khẩu mới..." />
+                                            <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <input asp-for="ConfirmPassword" class="form-control form-control-user" placeholder="Xác nhận mật khẩu..." />
+                                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary btn-user btn-block">
+                                            Xác nhận
+                                        </button>
+                                    </form>
+
+                                    <hr />
+                                    <div class="text-center">
+                                        <a class="small" href="@Url.Action("DangNhap", "NhanVien")">Trở lại đăng nhập</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>

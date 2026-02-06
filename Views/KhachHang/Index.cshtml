@@ -1,0 +1,109 @@
+﻿@model IEnumerable<QuanLyKhoHangAkg.ViewModels.KhachHangVM>
+
+@{
+    ViewData["Title"] = "Danh Sách Khách Hàng";
+}
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .badge-vip {
+        background-color: #ffc107;
+        color: #fff;
+    }
+
+    .badge-regular {
+        background-color: #17a2b8;
+        color: #fff;
+    }
+
+    .action-buttons a,
+    .action-buttons button {
+        margin: 2px;
+    }
+</style>
+
+<div class="card shadow mb-4" style="padding-left: 15px ;padding-right: 15px ">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-users"></i> Danh Sách Khách Hàng
+        </h5>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="fas fa-user-plus"></i> Thêm Khách Hàng
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered" id="dataTable">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Tên khách hàng</th>
+                    <th>Số điện thoại</th>
+                    <th>@Html.DisplayNameFor(model => model.Email)</th>
+                    <th>Địa chỉ</th>
+                    <th class="text-center">Loại khách hàng</th>
+                    <th class="text-center">Xử lý</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr id="row-@item.MaKhachHang">
+                        <td>@Html.DisplayFor(modelItem => item.TenKhachHang)</td>
+                        <td>@Html.DisplayFor(modelItem => item.SoDienThoai)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                        <td>@Html.DisplayFor(modelItem => item.DiaChi)</td>
+                        <td class="text-center">
+                            <span class="badge @(item.LoaiKhachHang == "VIP" ? "badge-vip" : "badge-regular")">
+                                @Html.DisplayFor(modelItem => item.LoaiKhachHang)
+                            </span>
+                        </td>
+                        <td class="text-center action-buttons">
+                            <a asp-action="Edit" asp-route-id="@item.MaKhachHang" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Sửa
+                            </a>
+                            <button onclick="deleteKhachHang(@item.MaKhachHang)" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash-alt"></i> Xoá
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function deleteKhachHang(id) {
+        Swal.fire({
+            title: "Bạn có chắc chắn?",
+            text: "Hành động này sẽ xóa khách hàng khỏi hệ thống!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Xoá ngay!",
+            cancelButtonText: "Hủy"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/KhachHang/DeleteConfirmed/' + id,
+                    type: 'POST',
+                    success: function (result) {
+                        if (result.success) {
+                            Swal.fire("Đã xoá!", "Khách hàng đã được xoá thành công.", "success");
+                            $("#row-" + id).fadeOut();
+                        } else {
+                            Swal.fire("Lỗi!", "Không thể xoá khách hàng.", "error");
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Lỗi!", "Có lỗi xảy ra, vui lòng thử lại.", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

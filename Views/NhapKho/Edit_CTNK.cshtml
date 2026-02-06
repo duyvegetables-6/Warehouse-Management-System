@@ -1,0 +1,52 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.ChiTietNhapKhoVM
+
+@{
+    ViewData["Title"] = "Chỉnh sửa chi tiết nhập kho";
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Chỉnh sửa chi tiết nhập kho</h1>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form asp-action="Edit_CTNK" method="post">
+                <input type="hidden" asp-for="MaNhapKho" />
+                <input type="hidden" asp-for="MaSanPham" />
+
+                <div class="form-group">
+                    <label>Mã nhập kho</label>
+                    <input type="text" class="form-control" value="@Model.MaNhapKho" disabled />
+                </div>
+
+                <div class="form-group">
+                    <label>Sản phẩm</label>
+                    <select class="form-control" asp-for="MaSanPham" asp-items="Model.SanPhams" disabled>
+                        <option value="">-- Chọn sản phẩm --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SoLuong"></label>
+                    <input asp-for="SoLuong" class="form-control" />
+                    <span asp-validation-for="SoLuong" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="GiaNhap"></label>
+                    <input asp-for="GiaNhap" class="form-control" />
+                    <span asp-validation-for="GiaNhap" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="GhiChu"></label>
+                    <textarea asp-for="GhiChu" class="form-control" rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                <a asp-action="ChiTietPhieuNhap" asp-route-maNhapKho="@Model.MaNhapKho" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+

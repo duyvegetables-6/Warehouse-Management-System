@@ -1,0 +1,212 @@
+﻿@model QuanLyKhoHangAkg.ViewModels.ThongKeXuatKhoVM
+
+@{
+    ViewData["Title"] = "Thống Kê Xuất Kho";
+    int selectedThang = (int)(ViewBag.Thang ?? DateTime.Now.Month);
+    int selectedNam = (int)(ViewBag.Nam ?? DateTime.Now.Year);
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="fas fa-dolly"></i> Thống Kê Xuất Kho
+    </h1>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-filter"></i> Lọc Dữ Liệu
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="ThongKeXuatKho" asp-controller="ThongKeXuatKho">
+                <div class="form-row align-items-center">
+                    <div class="col-auto mb-3">
+                        <label for="thang" class="sr-only">Tháng</label>
+                        <select id="thang" name="thang" class="form-control" style="min-width: 120px;">
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                if (i == selectedThang)
+                                {
+                                    <option value="@i" selected>@i</option>
+                                }
+                                else
+                                {
+                                    <option value="@i">@i</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto mb-3">
+                        <label for="nam" class="sr-only">Năm</label>
+                        <select id="nam" name="nam" class="form-control" style="min-width: 120px;">
+                            @for (int i = DateTime.Now.Year - 5; i <= DateTime.Now.Year + 5; i++)
+                            {
+                                if (i == selectedNam)
+                                {
+                                    <option value="@i" selected>@i</option>
+                                }
+                                else
+                                {
+                                    <option value="@i">@i</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto mb-3 ml-auto">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Xem Thống Kê
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thống kê và biểu đồ -->
+    <div class="row">
+        <!-- Tổng phiếu xuất -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng phiếu xuất
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TongPhieuXuat phiếu</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-export fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng số lượng sản phẩm -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tổng số lượng sản phẩm
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TongSoLuongSanPham sản phẩm</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng tiền xuất -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Tổng tiền xuất
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0} VND", Model.TongTienXuat)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nhân viên xuất nhiều nhất -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Nhân viên xuất nhiều nhất
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.NhanVienXuatNhieuNhat</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-tie fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Biểu đồ theo tháng -->
+        <div class="col-xl-8 col-lg-8 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-bar mr-2"></i>Biểu Đồ Xuất Kho Theo Tháng</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="xuatKhoChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Biểu đồ theo khách hàng -->
+        <div class="col-xl-4 col-lg-4 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-pie-chart mr-2"></i>Tỷ Lệ Xuất Kho Theo Khách Hàng</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="xuatKhoPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var ctx = document.getElementById("xuatKhoChart").getContext('2d');
+    var xuatKhoChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(Json.Serialize(ViewBag.ThangLabels)),
+            datasets: [{
+                label: 'Số lượng xuất',
+                data: @Html.Raw(Json.Serialize(ViewBag.SoLuongXuatTheoThang)),
+                backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                yAxes: [{
+                    ticks: {
+                        beginAtZero: true
+                    }
+                }]
+            }
+        }
+    });
+</script>
+
+<script>
+    var ctx = document.getElementById("xuatKhoPieChart").getContext('2d');
+    var xuatKhoPieChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: @Html.Raw(Json.Serialize(ViewBag.KhachHangLabels)),
+            datasets: [{
+                data: @Html.Raw(Json.Serialize(ViewBag.SoluongXuatTheoKhachHang)),
+                backgroundColor: ['#f6c23e', '#e74a3b', '#36b9cc'],
+                hoverBackgroundColor: ['#dda20a', '#c0392b', '#2c9faf']
+            }]
+        }
+    });
+</script>
